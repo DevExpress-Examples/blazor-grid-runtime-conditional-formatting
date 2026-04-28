@@ -1,0 +1,85 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using ConditionalFormat.Data
+@using ConditionalFormatSelector.Data
+
+<PageTitle>Welcome</PageTitle>
+
+<div>
+    <DxGrid Data="@data"
+            ContextMenus="GridContextMenus.All"
+            CustomizeContextMenu="CustomizeContextMenu"
+            CustomizeElement="OnCustomizeElement"
+            SelectionMode="GridSelectionMode.Multiple"
+            VirtualScrollingEnabled="true"
+            FocusedRowEnabled="true"
+            CssClass="tasks-grid">
+        <Columns>
+            <DxGridSelectionColumn />
+            <DxGridDataColumn FieldName="@nameof(GridItem.TaskName)" Caption="Task Name" />
+            <DxGridDataColumn FieldName="@nameof(GridItem.Code)" Caption="Task Code" />
+            <DxGridDataColumn FieldName="@nameof(GridItem.Progress)" Caption="Progress" />
+            <DxGridDataColumn FieldName="@nameof(GridItem.Created)" Caption="Created" />
+            <DxGridDataColumn FieldName="@nameof(GridItem.IsUrgent)" Caption="Is Urgent" />
+        </Columns>
+        <TotalSummary>
+            <DxGridSummaryItem SummaryType="GridSummaryItemType.Avg" FieldName="Progress" Name="AverageProgress" />
+        </TotalSummary>
+    </DxGrid>
+</div>
+
+<ConditionalFormatSelector @ref=formatSelectorRef
+                           TModel="GridItem"
+                           Formats="@formats"
+                           FormatsChanged="OnFormatsChanged"
+                           FormatStyles="FormatStyles"
+                           VisibleFilterFields="@visibleFields"
+                           SummaryConditions="@SummaryConditions" />
+
+<h4>Applied Formats:</h4>
+@foreach (var format in formats) {
+    <div>Column: @format.ColumnFieldName - Formatting: @format.ToString()</div>
+}
+
+
+
+@code {
+    ConditionalFormatSelector<GridItem>? formatSelectorRef;
+
+    List<GridItem> data = GridItem.GetData();
+    List<SimpleFormat> formats = SimpleFormat.GenerateTestFormats("Progress", 20, "Red Background", 80, "Green Background");
+
+    string[] visibleFields = new string[] { "Progress", "Code" };
+    List<SummaryConditionInfo> SummaryConditions = new List<SummaryConditionInfo>
+    {
+        new SummaryConditionInfo(ConditionType.GreaterThanTotalSummary, "Progress is greater than average", "Progress", "AverageProgress"),
+        new SummaryConditionInfo(ConditionType.LessThanTotalSummary, "Progress is less than average", "Progress", "AverageProgress"),
+    };
+
+    List<FormatStyleInfo> FormatStyles = ConditionalFormatHelper.GetFormatStyles();
+
+    private void CustomizeContextMenu(GridCustomizeContextMenuEventArgs args) {
+        args.Items.Clear();
+
+        if (args.Context is GridHeaderCommandContext headerContext && headerContext.Column is IGridDataColumn column) {
+            var formatItem = args.Items.AddCustomItem("Conditional Formatting");
+            var addNew = formatItem.Items.AddCustomItem("Apply New Format", () => { formatSelectorRef?.AddNewFormat(column.FieldName); });
+            var columnFormats = formats.Where(f => f.ColumnFieldName == column.FieldName).ToList();
+            foreach (SimpleFormat format in columnFormats) {
+                var item = formatItem.Items.AddCustomItem(format.ToString(), () => { formatSelectorRef?.EditFormat(format.FormatId); });
+            }
+            var clear = formatItem.Items.AddCustomItem("Clear Formats", () => { formatSelectorRef?.ClearAllColumnFormats(column.FieldName); });
+        }
+
+
+    }
+    private void OnCustomizeElement(GridCustomizeElementEventArgs args) {
+        foreach (var format in formats) {
+            format.ApplyStyle(args);
+        }
+    }
+
+    private void OnFormatsChanged() {
+        StateHasChanged();
+    }
+}

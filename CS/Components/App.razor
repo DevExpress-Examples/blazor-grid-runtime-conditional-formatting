@@ -9,8 +9,9 @@
     <base href="/" />
     @DxResourceManager.RegisterTheme(FluentLight)
     @DxResourceManager.RegisterScripts()
+    <link href="@Assets["css/conditional.format.css"]" rel="stylesheet" />
     <link href=@AppendVersion("css/site.css") rel="stylesheet" />
-    <link href=@AppendVersion("BlazorBlankServer.styles.css") rel="stylesheet" />
+    <link href=@AppendVersion("ConditionalFormatSelector.styles.css") rel="stylesheet" />
     <HeadOutlet />
 </head>
 <body class="dxbl-theme-fluent">

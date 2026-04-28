@@ -1,0 +1,19 @@
+/* Background Colors */
+.conditional-format-background-red {
+    background-color: var(--dxds-utility-red-20);
+}
+.conditional-format-background-green {
+    background-color: var(--dxds-utility-green-20);
+}
+.conditional-format-background-yellow {
+    background-color: var(--dxds-utility-yellow-20);
+}
+
+/* Text Colors */
+.conditional-format-text-red {
+    color: var(--dxds-utility-red-100);
+}
+.conditional-format-text-green {
+    color: var(--dxds-utility-green-100);
+}
+

@@ -1,4 +1,4 @@
-﻿using BlazorBlankServer.Components;
+﻿using ConditionalFormatSelector.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
