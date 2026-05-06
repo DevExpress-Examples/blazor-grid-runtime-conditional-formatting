@@ -6,11 +6,11 @@ namespace ConditionalFormat.Data {
     public class ConditionalFormatHelper {
         public static List<FormatStyleInfo> GetFormatStyles() {
             return new List<FormatStyleInfo> {
-                new FormatStyleInfo("Red Background", "conditional-format-background-red"),
-                new FormatStyleInfo("Green Background", "conditional-format-background-green"),
-                new FormatStyleInfo("Yellow Background", "conditional-format-background-yellow"),
-                new FormatStyleInfo("Red Text", "conditional-format-text-red"),
-                new FormatStyleInfo("Green Text", "conditional-format-text-green")
+                new FormatStyleInfo("Red Background", "cf-background cf-background-red"),
+                new FormatStyleInfo("Green Background", "cf-background cf-background-green"),
+                new FormatStyleInfo("Yellow Background", "cf-background cf-background-yellow"),
+                new FormatStyleInfo("Red Text", "cf-text cf-text-red"),
+                new FormatStyleInfo("Green Text", "cf-text cf-text-green")
             };
         }
 
@@ -31,7 +31,7 @@ namespace ConditionalFormat.Data {
             object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
             FilterConditionInfo? filterInfo = format.Condition as FilterConditionInfo;
             if(filterInfo == null)
-                return false;
+                return true;
 
             ExpressionEvaluator evaluator = new ExpressionEvaluator(
                 new EvaluatorContextDescriptorDefault(dataItem.GetType()),
@@ -45,7 +45,7 @@ namespace ConditionalFormat.Data {
             object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
             SummaryConditionInfo? summaryInfo = format.Condition as SummaryConditionInfo;
             if(summaryInfo == null)
-                return false;
+                return true;
 
             double value = Convert.ToDouble(dataItem?.GetType()?.GetProperty(summaryInfo.FieldName)?.GetValue(dataItem));
             DxGridSummaryItem? totalSummaryItem = null;

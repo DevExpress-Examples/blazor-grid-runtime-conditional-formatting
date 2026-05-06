@@ -1,19 +1,34 @@
 /* Background Colors */
-.conditional-format-background-red {
+.cf-background-red {
     background-color: var(--dxds-utility-red-20);
 }
-.conditional-format-background-green {
+.cf-background-red:hover {
+    background-color: var(--dxds-utility-red-30);
+}
+.cf-background-green {
     background-color: var(--dxds-utility-green-20);
 }
-.conditional-format-background-yellow {
+.cf-background-green:hover {
+    background-color: var(--dxds-utility-green-30);
+}
+.cf-background-yellow {
     background-color: var(--dxds-utility-yellow-20);
+}
+.cf-background-yellow:hover {
+    background-color: var(--dxds-utility-yellow-30);
 }
 
 /* Text Colors */
-.conditional-format-text-red {
-    color: var(--dxds-utility-red-100);
+.cf-text-red {
+    color: var(--dxds-utility-red-90);
 }
-.conditional-format-text-green {
+.dxbl-grid-focused-row .cf-text-red:not(.cf-background){
+    color: var(--dxds-utility-red-10);
+}
+.cf-text-green {
     color: var(--dxds-utility-green-100);
+}
+.dxbl-grid-focused-row .cf-text-green:not(.cf-background) {
+    color: var(--dxds-utility-green-10);
 }
 

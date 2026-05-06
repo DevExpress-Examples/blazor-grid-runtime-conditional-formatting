@@ -4,24 +4,21 @@
 @typeparam TModel
 
 <DxPopup @ref="popupRef"
-         ShowHeader="false"
-    >
+         ShowHeader="false">
     <BodyContentTemplate Context="PopupContext">
         <DxFormLayout>
 
             <DxFormLayoutItem Caption="Condition" ColSpanMd="12">
                 <DxComboBox Data="@Conditions"
-                    @bind-Value="SelectedConditionType"
-                    ValueFieldName="@nameof(ConditionInfo.ConditionType)"
-                    TextFieldName="@nameof(ConditionInfo.ConditionName)"
-                />
+                            @bind-Value="SelectedConditionType"
+                            ValueFieldName="@nameof(ConditionInfo.ConditionType)"
+                            TextFieldName="@nameof(ConditionInfo.ConditionName)" />
             </DxFormLayoutItem>
 
             <DxFormLayoutItem Caption="Filter Condition" ColSpanMd="12" Visible="@(SelectedConditionType == ConditionType.Filter)">
                 <DxFilterBuilder @bind-FilterCriteria="SelectedFilterCriteria">
                     <Fields>
-                        @foreach (var field in typeof(TModel).GetProperties().Where(p => VisibleFilterFields != null && VisibleFilterFields.Any(x => x == p.Name)))
-                        {
+                        @foreach (var field in typeof(TModel).GetProperties().Where(p => VisibleFilterFields != null && VisibleFilterFields.Any(x => x == p.Name))) {
                             <DxFilterBuilderField FieldName="@field.Name" Type="@field.PropertyType" />
                         }
                     </Fields>
@@ -30,16 +27,15 @@
 
             <DxFormLayoutItem Caption="Style" ColSpanMd="12">
                 <DxComboBox Data="@FormatStyles"
-                    @bind-Value="SelectedFormatStyleName"
-                    ValueFieldName="@nameof(FormatStyleInfo.FormatName)"
-                    TextFieldName="@nameof(FormatStyleInfo.FormatName)"
-                    ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"
-                    />
+                            @bind-Value="SelectedFormatStyleName"
+                            ValueFieldName="@nameof(FormatStyleInfo.FormatName)"
+                            TextFieldName="@nameof(FormatStyleInfo.FormatName)"
+                            ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
             </DxFormLayoutItem>
 
             <DxFormLayoutItem ColSpanMd="9">
                 <DxButton Text="@SaveButtonText" Click="OnApplyClick" RenderStyle="ButtonRenderStyle.Primary" Enabled="@(!IsEmptyFilterCriteriaSelected)" />
-                <DxButton Text="Delete" Click="OnDeleteClick" RenderStyle="ButtonRenderStyle.Danger" Visible=@(!IsNew)/>
+                <DxButton Text="Delete" Click="OnDeleteClick" RenderStyle="ButtonRenderStyle.Danger" Visible=@(!IsNew) />
             </DxFormLayoutItem>
             <DxFormLayoutItem ColSpanMd="3">
                 <div class="cancel-btn-container">
@@ -80,8 +76,7 @@
     CriteriaOperator? SelectedFilterCriteria;
     string? SelectedFormatStyleName;
 
-    protected override void OnInitialized()
-    {
+    protected override void OnInitialized() {
         Conditions = new List<ConditionInfo> {
             new ConditionInfo(ConditionType.Filter, "Filter")
         };
@@ -90,10 +85,8 @@
 
     }
 
-    void OnApplyClick()
-    {
-        if (IsNew)
-        {
+    void OnApplyClick() {
+        if (IsNew) {
             IsNew = false;
 
             var condition = Conditions.FirstOrDefault(c => c.ConditionType == SelectedConditionType);
@@ -112,8 +105,7 @@
             }
 
         }
-        else
-        {
+        else {
             var format = Formats?.FirstOrDefault(f => f.FormatId == currentFormatId);
             var condition = Conditions.FirstOrDefault(c => c.ConditionType == SelectedConditionType);
             bool isValidCondition = SelectedFilterCriteria is not null || SelectedConditionType is not ConditionType.Filter;
@@ -128,12 +120,10 @@
         popupRef?.CloseAsync();
         FormatsChanged.InvokeAsync();
     }
-    private void OnCancelClick()
-    {
+    private void OnCancelClick() {
         popupRef?.CloseAsync();
     }
-    private void OnDeleteClick()
-    {
+    private void OnDeleteClick() {
         var format = Formats?.FirstOrDefault(f => f.FormatId == currentFormatId);
         if (format is null || Formats is null) {
             Console.WriteLine($"Could not find format with ID:{currentFormatId} in the Formats collection");
@@ -146,8 +136,7 @@
         }
     }
 
-    public void AddNewFormat(string fieldName)
-    {
+    public void AddNewFormat(string fieldName) {
         var firstOrDefaultCondition = Conditions.FirstOrDefault();
         if (firstOrDefaultCondition is null) {
             Console.WriteLine("No conditions available to show Format Selector");
@@ -165,11 +154,9 @@
         popupRef?.ShowAsync();
     }
 
-    public void EditFormat(string formatId)
-    {
+    public void EditFormat(string formatId) {
         var formatItem = Formats?.FirstOrDefault(f => f.FormatId == formatId);
-        if (formatItem is null)
-        {
+        if (formatItem is null) {
             Console.WriteLine($"Could not find format with ID:{formatId} in the Formats collection");
             return;
         }
@@ -186,8 +173,7 @@
         popupRef?.ShowAsync();
     }
 
-    public void ClearAllColumnFormats(string fieldName)
-    {
+    public void ClearAllColumnFormats(string fieldName) {
         Formats?.RemoveAll(f => f.ColumnFieldName == fieldName);
         FormatsChanged.InvokeAsync();
     }

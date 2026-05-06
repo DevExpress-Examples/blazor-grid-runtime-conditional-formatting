@@ -3,7 +3,7 @@
 @using ConditionalFormat.Data
 @using ConditionalFormatSelector.Data
 
-<PageTitle>Welcome</PageTitle>
+<PageTitle>Conditional Format Selector Example</PageTitle>
 
 <div>
     <DxGrid Data="@data"
@@ -16,11 +16,11 @@
             CssClass="tasks-grid">
         <Columns>
             <DxGridSelectionColumn />
-            <DxGridDataColumn FieldName="@nameof(GridItem.TaskName)" Caption="Task Name" />
-            <DxGridDataColumn FieldName="@nameof(GridItem.Code)" Caption="Task Code" />
-            <DxGridDataColumn FieldName="@nameof(GridItem.Progress)" Caption="Progress" />
-            <DxGridDataColumn FieldName="@nameof(GridItem.Created)" Caption="Created" />
-            <DxGridDataColumn FieldName="@nameof(GridItem.IsUrgent)" Caption="Is Urgent" />
+            <DxGridDataColumn FieldName="@nameof(GridItem.TaskName)"/>
+            <DxGridDataColumn FieldName="@nameof(GridItem.Code)"/>
+            <DxGridDataColumn FieldName="@nameof(GridItem.Progress)"/>
+            <DxGridDataColumn FieldName="@nameof(GridItem.Created)"/>
+            <DxGridDataColumn FieldName="@nameof(GridItem.IsUrgent)"/>
         </Columns>
         <TotalSummary>
             <DxGridSummaryItem SummaryType="GridSummaryItemType.Avg" FieldName="Progress" Name="AverageProgress" />
