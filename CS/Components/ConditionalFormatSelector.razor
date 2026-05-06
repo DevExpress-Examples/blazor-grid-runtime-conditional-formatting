@@ -86,34 +86,31 @@
     }
 
     void OnApplyClick() {
-        if (IsNew) {
-            IsNew = false;
+        bool isValidCondition = SelectedFilterCriteria is not null || SelectedConditionType is not ConditionType.Filter;
+        var condition = Conditions.FirstOrDefault(c => c.ConditionType == SelectedConditionType);
 
-            var condition = Conditions.FirstOrDefault(c => c.ConditionType == SelectedConditionType);
-            bool isValidCondition = SelectedFilterCriteria is not null || SelectedConditionType is not ConditionType.Filter;
-            if (condition is not null && Formats is not null && currentColumnName is not null && isValidCondition) {
+        if (condition is not null && currentColumnName is not null && isValidCondition) {
+            if (condition.ConditionType is ConditionType.Filter)
+                condition = new FilterConditionInfo(condition.ConditionName, SelectedFilterCriteria!);
 
-                if (condition.ConditionType is ConditionType.Filter)
-                    condition = new FilterConditionInfo(condition.ConditionName, SelectedFilterCriteria!);
-
-                var format = new SimpleFormat(
-                    currentColumnName,
-                    condition,
-                    FormatStyles.FirstOrDefault(fs => fs.FormatName == SelectedFormatStyleName)
-                );
-                Formats.Add(format);
+            if (IsNew) {
+                IsNew = false;
+                if (Formats is not null) {
+                    var format = new SimpleFormat(
+                        currentColumnName,
+                        condition,
+                        FormatStyles.FirstOrDefault(fs => fs.FormatName == SelectedFormatStyleName)
+                    );
+                    Formats.Add(format);
+                }
             }
+            else {
+                var format = Formats?.FirstOrDefault(f => f.FormatId == currentFormatId);
+                if (format is not null) {
 
-        }
-        else {
-            var format = Formats?.FirstOrDefault(f => f.FormatId == currentFormatId);
-            var condition = Conditions.FirstOrDefault(c => c.ConditionType == SelectedConditionType);
-            bool isValidCondition = SelectedFilterCriteria is not null || SelectedConditionType is not ConditionType.Filter;
-            if (format is not null && condition is not null && isValidCondition) {
-                if (condition.ConditionType is ConditionType.Filter)
-                    condition = new FilterConditionInfo(condition.ConditionName, SelectedFilterCriteria!);
-                format.Condition = condition;
-                format.Style = FormatStyles.FirstOrDefault(fs => fs.FormatName == SelectedFormatStyleName);
+                    format.Condition = condition;
+                    format.Style = FormatStyles.FirstOrDefault(fs => fs.FormatName == SelectedFormatStyleName);
+                }
             }
         }
 

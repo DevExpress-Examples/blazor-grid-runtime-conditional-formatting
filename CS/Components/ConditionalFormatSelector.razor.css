@@ -1,4 +1,4 @@
-.cancel-btn-container {
+::deep.cancel-btn-container {
     display: flex;
     justify-content: flex-end;
 }
