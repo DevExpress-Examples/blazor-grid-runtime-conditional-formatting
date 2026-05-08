@@ -1,14 +1,13 @@
-﻿using ConditionalFormat.Data;
-using ConditionalFormatSelector.Data;
-using DevExpress.Blazor;
+﻿using DevExpress.Blazor;
 using DevExpress.Data.Filtering;
 
-namespace ConditionalFormat.Data {
+namespace ConditionalFormatSelector.Data {
     public enum ConditionType {
         Filter,
         GreaterThanTotalSummary,
         LessThanTotalSummary
     }
+
     public class SimpleFormat {
         public SimpleFormat(string columnFieldName, ConditionInfo condition, FormatStyleInfo? style) {
             FormatId = Guid.NewGuid().ToString();

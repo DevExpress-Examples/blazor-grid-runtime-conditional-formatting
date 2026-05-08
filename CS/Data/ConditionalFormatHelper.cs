@@ -1,8 +1,7 @@
-﻿using ConditionalFormatSelector.Data;
-using DevExpress.Blazor;
+﻿using DevExpress.Blazor;
 using DevExpress.Data.Filtering.Helpers;
 
-namespace ConditionalFormat.Data {
+namespace ConditionalFormatSelector.Data {
     public class ConditionalFormatHelper {
         public static List<FormatStyleInfo> GetFormatStyles() {
             return new List<FormatStyleInfo> {
@@ -28,59 +27,39 @@ namespace ConditionalFormat.Data {
         }
 
         public static bool EvaluateFilterCriteria(SimpleFormat format, GridCustomizeElementEventArgs args) {
-            object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
-            FilterConditionInfo? filterInfo = format.Condition as FilterConditionInfo;
-            if(filterInfo == null)
-                return true;
+            if(format.Condition is not FilterConditionInfo filterInfo)
+                return false;
 
-            ExpressionEvaluator evaluator = new ExpressionEvaluator(
+            object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
+            var evaluator = new ExpressionEvaluator(
                 new EvaluatorContextDescriptorDefault(dataItem.GetType()),
                 filterInfo.FilterCriteria
             );
-            object result = evaluator.Evaluate(dataItem);
-            return (bool)result;
+            return (bool)evaluator.Evaluate(dataItem);
         }
 
-        public static bool EvaluateGreaterThanTotalSummary(SimpleFormat format, GridCustomizeElementEventArgs args) {
-            object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
-            SummaryConditionInfo? summaryInfo = format.Condition as SummaryConditionInfo;
-            if(summaryInfo == null)
-                return true;
+        private static bool TryGetSummaryValues(SimpleFormat format, GridCustomizeElementEventArgs args, out double rowValue, out double summaryValue) {
+            rowValue = 0;
+            summaryValue = 0;
 
-            double value = Convert.ToDouble(dataItem?.GetType()?.GetProperty(summaryInfo.FieldName)?.GetValue(dataItem));
-            DxGridSummaryItem? totalSummaryItem = null;
-            foreach(DxGridSummaryItem item in args.Grid.GetTotalSummaryItems()) {
-                if(item.Name == summaryInfo.SummaryName) {
-                    totalSummaryItem = item;
-                    break;
-                }
-            }
+            if(format.Condition is not SummaryConditionInfo summaryInfo)
+                return false;
+
+            object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
+            rowValue = Convert.ToDouble(dataItem?.GetType()?.GetProperty(summaryInfo.FieldName)?.GetValue(dataItem));
+
+            IGridSummaryItem? totalSummaryItem = args.Grid.GetTotalSummaryItems().FirstOrDefault(item => item.Name == summaryInfo.SummaryName);
             if(totalSummaryItem == null)
                 return false;
 
-            double average = Convert.ToDouble(args.Grid.GetTotalSummaryValue(totalSummaryItem));
-            return value > average;
+            summaryValue = Convert.ToDouble(args.Grid.GetTotalSummaryValue(totalSummaryItem));
+            return true;
         }
 
-        public static bool EvaluateLessThanTotalSummary(SimpleFormat format, GridCustomizeElementEventArgs args) {
-            object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
-            SummaryConditionInfo? summaryInfo = format.Condition as SummaryConditionInfo;
-            if(summaryInfo == null)
-                return false;
+        public static bool EvaluateGreaterThanTotalSummary(SimpleFormat format, GridCustomizeElementEventArgs args) =>
+          TryGetSummaryValues(format, args, out double rowValue, out double summaryValue) && rowValue > summaryValue;
 
-            double value = Convert.ToDouble(dataItem?.GetType()?.GetProperty(summaryInfo.FieldName)?.GetValue(dataItem));
-            DxGridSummaryItem? totalSummaryItem = null;
-            foreach(DxGridSummaryItem item in args.Grid.GetTotalSummaryItems()) {
-                if(item.Name == summaryInfo.SummaryName) {
-                    totalSummaryItem = item;
-                    break;
-                }
-            }
-            if(totalSummaryItem == null)
-                return false;
-
-            double average = Convert.ToDouble(args.Grid.GetTotalSummaryValue(totalSummaryItem));
-            return value < average;
-        }
+        public static bool EvaluateLessThanTotalSummary(SimpleFormat format, GridCustomizeElementEventArgs args) =>
+          TryGetSummaryValues(format, args, out double rowValue, out double summaryValue) && rowValue < summaryValue;
     }
 }

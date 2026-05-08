@@ -1,5 +1,4 @@
-﻿using ConditionalFormat.Data;
-using DevExpress.Data.Filtering;
+﻿using DevExpress.Data.Filtering;
 
 namespace ConditionalFormatSelector.Data {
     public class ConditionInfo {
@@ -17,6 +16,7 @@ namespace ConditionalFormatSelector.Data {
         }
         public CriteriaOperator FilterCriteria { get; set; }
     }
+
     public class SummaryConditionInfo : ConditionInfo {
         public SummaryConditionInfo(ConditionType conditionType, string conditionName, string fieldName, string summaryName) : base(conditionType, conditionName) {
             FieldName = fieldName;

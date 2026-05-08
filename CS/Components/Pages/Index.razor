@@ -1,6 +1,5 @@
 ﻿@page "/"
 @rendermode InteractiveServer
-@using ConditionalFormat.Data
 @using ConditionalFormatSelector.Data
 
 <PageTitle>Conditional Format Selector Example</PageTitle>
@@ -32,47 +31,40 @@
                            TModel="GridItem"
                            Formats="@formats"
                            FormatsChanged="OnFormatsChanged"
-                           FormatStyles="FormatStyles"
+                           FormatStyles="formatStyles"
                            VisibleFilterFields="@visibleFields"
-                           SummaryConditions="@SummaryConditions" />
+                           SummaryConditions="@summaryConditions" />
 
 <h4>Applied Formats:</h4>
 @foreach (var format in formats) {
     <div>Column: @format.ColumnFieldName - Formatting: @format.ToString()</div>
 }
 
-
-
 @code {
     ConditionalFormatSelector<GridItem>? formatSelectorRef;
-
     List<GridItem> data = GridItem.GetData();
     List<SimpleFormat> formats = SimpleFormat.GenerateTestFormats("Progress", 20, "Red Background", 80, "Green Background");
-
     string[] visibleFields = new string[] { "Progress", "Code" };
-    List<SummaryConditionInfo> SummaryConditions = new List<SummaryConditionInfo>
+    List<SummaryConditionInfo> summaryConditions = new List<SummaryConditionInfo>
     {
         new SummaryConditionInfo(ConditionType.GreaterThanTotalSummary, "Progress is greater than average", "Progress", "AverageProgress"),
         new SummaryConditionInfo(ConditionType.LessThanTotalSummary, "Progress is less than average", "Progress", "AverageProgress"),
     };
-
-    List<FormatStyleInfo> FormatStyles = ConditionalFormatHelper.GetFormatStyles();
+    List<FormatStyleInfo> formatStyles = ConditionalFormatHelper.GetFormatStyles();
 
     private void CustomizeContextMenu(GridCustomizeContextMenuEventArgs args) {
         args.Items.Clear();
 
         if (args.Context is GridHeaderCommandContext headerContext && headerContext.Column is IGridDataColumn column) {
             var formatItem = args.Items.AddCustomItem("Conditional Formatting");
-            var addNew = formatItem.Items.AddCustomItem("Apply New Format", () => { formatSelectorRef?.AddNewFormat(column.FieldName); });
-            var columnFormats = formats.Where(f => f.ColumnFieldName == column.FieldName).ToList();
-            foreach (SimpleFormat format in columnFormats) {
-                var item = formatItem.Items.AddCustomItem(format.ToString(), () => { formatSelectorRef?.EditFormat(format.FormatId); });
+            formatItem.Items.AddCustomItem("Apply New Format", () => { formatSelectorRef?.AddNewFormat(column.FieldName); });
+            foreach (SimpleFormat format in formats.Where(f => f.ColumnFieldName == column.FieldName)) {
+                formatItem.Items.AddCustomItem(format.ToString(), () => { formatSelectorRef?.EditFormat(format.FormatId); });
             }
-            var clear = formatItem.Items.AddCustomItem("Clear Formats", () => { formatSelectorRef?.ClearAllColumnFormats(column.FieldName); });
+            formatItem.Items.AddCustomItem("Clear Formats", () => { formatSelectorRef?.ClearAllColumnFormats(column.FieldName); });
         }
-
-
     }
+
     private void OnCustomizeElement(GridCustomizeElementEventArgs args) {
         foreach (var format in formats) {
             format.ApplyStyle(args);

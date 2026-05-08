@@ -1,5 +1,4 @@
-﻿@using ConditionalFormat.Data
-@using ConditionalFormatSelector.Data
+﻿@using ConditionalFormatSelector.Data
 @using DevExpress.Data.Filtering
 @typeparam TModel
 
@@ -9,16 +8,16 @@
         <DxFormLayout>
 
             <DxFormLayoutItem Caption="Condition" ColSpanMd="12">
-                <DxComboBox Data="@Conditions"
-                            @bind-Value="SelectedConditionType"
+                <DxComboBox Data="@conditions"
+                            @bind-Value="selectedConditionType"
                             ValueFieldName="@nameof(ConditionInfo.ConditionType)"
                             TextFieldName="@nameof(ConditionInfo.ConditionName)" />
             </DxFormLayoutItem>
 
-            <DxFormLayoutItem Caption="Filter Condition" ColSpanMd="12" Visible="@(SelectedConditionType == ConditionType.Filter)">
-                <DxFilterBuilder @bind-FilterCriteria="SelectedFilterCriteria">
+            <DxFormLayoutItem Caption="Filter Condition" ColSpanMd="12" Visible="@(selectedConditionType == ConditionType.Filter)">
+                <DxFilterBuilder @bind-FilterCriteria="selectedFilterCriteria">
                     <Fields>
-                        @foreach (var field in typeof(TModel).GetProperties().Where(p => VisibleFilterFields != null && VisibleFilterFields.Any(x => x == p.Name))) {
+                        @foreach (var field in typeof(TModel).GetProperties().Where(p => VisibleFilterFields?.Contains(p.Name) == true)) {
                             <DxFilterBuilderField FieldName="@field.Name" Type="@field.PropertyType" />
                         }
                     </Fields>
@@ -27,7 +26,7 @@
 
             <DxFormLayoutItem Caption="Style" ColSpanMd="12">
                 <DxComboBox Data="@FormatStyles"
-                            @bind-Value="SelectedFormatStyleName"
+                            @bind-Value="selectedFormatStyleName"
                             ValueFieldName="@nameof(FormatStyleInfo.FormatName)"
                             TextFieldName="@nameof(FormatStyleInfo.FormatName)"
                             ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
@@ -35,13 +34,15 @@
 
             <DxFormLayoutItem ColSpanMd="9">
                 <DxButton Text="@SaveButtonText" Click="OnApplyClick" RenderStyle="ButtonRenderStyle.Primary" Enabled="@(!IsEmptyFilterCriteriaSelected)" />
-                <DxButton Text="Delete" Click="OnDeleteClick" RenderStyle="ButtonRenderStyle.Danger" Visible=@(!IsNew) />
+                <DxButton Text="Delete" Click="OnDeleteClick" RenderStyle="ButtonRenderStyle.Danger" Visible=@(!isNew) />
             </DxFormLayoutItem>
+
             <DxFormLayoutItem ColSpanMd="3">
                 <div class="cancel-btn-container">
                     <DxButton Text="Cancel" Click="OnCancelClick" RenderStyle="ButtonRenderStyle.Secondary" />
                 </div>
             </DxFormLayoutItem>
+
         </DxFormLayout>
     </BodyContentTemplate>
 </DxPopup>
@@ -58,48 +59,45 @@
     public required List<FormatStyleInfo> FormatStyles { get; set; }
 
     DxPopup? popupRef;
-    List<ConditionInfo> Conditions = new List<ConditionInfo>();
+    List<ConditionInfo> conditions = new List<ConditionInfo>();
     string? currentColumnName;
     string? currentFormatId;
 
     string SaveButtonText =>
         IsEmptyFilterCriteriaSelected
-            ? "Select a filter"
-            : (IsNew ? "Add Format" : "Save Changes");
+            ? "Select a Filter"
+            : (isNew ? "Add Format" : "Save Changes");
 
-    bool IsNew = true;
+    bool isNew = true;
     bool IsEmptyFilterCriteriaSelected =>
-        SelectedConditionType is ConditionType.Filter &&
-        (SelectedFilterCriteria is null || string.IsNullOrEmpty(SelectedFilterCriteria.ToString()));
+        selectedConditionType is ConditionType.Filter &&
+        (selectedFilterCriteria is null || string.IsNullOrEmpty(selectedFilterCriteria.ToString()));
 
-    ConditionType SelectedConditionType;
-    CriteriaOperator? SelectedFilterCriteria;
-    string? SelectedFormatStyleName;
+    ConditionType selectedConditionType;
+    CriteriaOperator? selectedFilterCriteria;
+    string? selectedFormatStyleName;
 
     protected override void OnInitialized() {
-        Conditions = new List<ConditionInfo> {
-            new ConditionInfo(ConditionType.Filter, "Filter")
-        };
+        conditions.Add(new ConditionInfo(ConditionType.Filter, "Filter"));
         if (SummaryConditions?.Any() == true)
-            Conditions.AddRange(SummaryConditions);
-
+            conditions.AddRange(SummaryConditions);
     }
 
     void OnApplyClick() {
-        bool isValidCondition = SelectedFilterCriteria is not null || SelectedConditionType is not ConditionType.Filter;
-        var condition = Conditions.FirstOrDefault(c => c.ConditionType == SelectedConditionType);
+        bool isValidCondition = selectedFilterCriteria is not null || selectedConditionType is not ConditionType.Filter;
+        var condition = conditions.FirstOrDefault(c => c.ConditionType == selectedConditionType);
 
         if (condition is not null && currentColumnName is not null && isValidCondition) {
             if (condition.ConditionType is ConditionType.Filter)
-                condition = new FilterConditionInfo(condition.ConditionName, SelectedFilterCriteria!);
+                condition = new FilterConditionInfo(condition.ConditionName, selectedFilterCriteria!);
 
-            if (IsNew) {
-                IsNew = false;
+            if (isNew) {
+                isNew = false;
                 if (Formats is not null) {
                     var format = new SimpleFormat(
                         currentColumnName,
                         condition,
-                        FormatStyles.FirstOrDefault(fs => fs.FormatName == SelectedFormatStyleName)
+                        FormatStyles.FirstOrDefault(fs => fs.FormatName == selectedFormatStyleName)
                     );
                     Formats.Add(format);
                 }
@@ -107,9 +105,8 @@
             else {
                 var format = Formats?.FirstOrDefault(f => f.FormatId == currentFormatId);
                 if (format is not null) {
-
                     format.Condition = condition;
-                    format.Style = FormatStyles.FirstOrDefault(fs => fs.FormatName == SelectedFormatStyleName);
+                    format.Style = FormatStyles.FirstOrDefault(fs => fs.FormatName == selectedFormatStyleName);
                 }
             }
         }
@@ -117,24 +114,24 @@
         popupRef?.CloseAsync();
         FormatsChanged.InvokeAsync();
     }
+
     private void OnCancelClick() {
         popupRef?.CloseAsync();
     }
+
     private void OnDeleteClick() {
         var format = Formats?.FirstOrDefault(f => f.FormatId == currentFormatId);
         if (format is null || Formats is null) {
             Console.WriteLine($"Could not find format with ID:{currentFormatId} in the Formats collection");
             return;
         }
-        else {
-            Formats.Remove(format);
-            FormatsChanged.InvokeAsync();
-            popupRef?.CloseAsync();
-        }
+        Formats.Remove(format);
+        FormatsChanged.InvokeAsync();
+        popupRef?.CloseAsync();
     }
 
     public void AddNewFormat(string fieldName) {
-        var firstOrDefaultCondition = Conditions.FirstOrDefault();
+        var firstOrDefaultCondition = conditions.FirstOrDefault();
         if (firstOrDefaultCondition is null) {
             Console.WriteLine("No conditions available to show Format Selector");
             return;
@@ -142,10 +139,10 @@
 
         currentColumnName = fieldName;
         currentFormatId = null;
-        IsNew = true;
-        SelectedConditionType = firstOrDefaultCondition.ConditionType;
-        SelectedFilterCriteria = null;
-        SelectedFormatStyleName = null;
+        isNew = true;
+        selectedConditionType = firstOrDefaultCondition.ConditionType;
+        selectedFilterCriteria = null;
+        selectedFormatStyleName = null;
 
         StateHasChanged();
         popupRef?.ShowAsync();
@@ -160,11 +157,11 @@
 
         currentColumnName = formatItem.ColumnFieldName;
         currentFormatId = formatId;
-        IsNew = false;
-        SelectedConditionType = formatItem.Condition.ConditionType;
+        isNew = false;
+        selectedConditionType = formatItem.Condition.ConditionType;
         if (formatItem.Condition is FilterConditionInfo filterInfo)
-            SelectedFilterCriteria = filterInfo.FilterCriteria;
-        SelectedFormatStyleName = formatItem.Style?.FormatName;
+            selectedFilterCriteria = filterInfo.FilterCriteria;
+        selectedFormatStyleName = formatItem.Style?.FormatName;
 
         StateHasChanged();
         popupRef?.ShowAsync();

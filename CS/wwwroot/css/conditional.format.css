@@ -26,9 +26,8 @@
     color: var(--dxds-utility-red-10);
 }
 .cf-text-green {
-    color: var(--dxds-utility-green-100);
+    color: var(--dxds-utility-green-90);
 }
 .dxbl-grid-focused-row .cf-text-green:not(.cf-background) {
     color: var(--dxds-utility-green-10);
 }
-
