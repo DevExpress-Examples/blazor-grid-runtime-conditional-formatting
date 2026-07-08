@@ -3,17 +3,16 @@
 @typeparam TModel
 
 <DxPopup @ref="popupRef"
-         ShowHeader="false">
+         ShowHeader="false"
+         ApplyBackgroundShading="false">
     <BodyContentTemplate Context="PopupContext">
         <DxFormLayout>
-
             <DxFormLayoutItem Caption="Condition" ColSpanMd="12">
                 <DxComboBox Data="@conditions"
                             @bind-Value="selectedConditionType"
                             ValueFieldName="@nameof(ConditionInfo.ConditionType)"
                             TextFieldName="@nameof(ConditionInfo.ConditionName)" />
             </DxFormLayoutItem>
-
             <DxFormLayoutItem Caption="Filter Condition" ColSpanMd="12" Visible="@(selectedConditionType == ConditionType.Filter)">
                 <DxFilterBuilder @bind-FilterCriteria="selectedFilterCriteria">
                     <Fields>
@@ -23,7 +22,6 @@
                     </Fields>
                 </DxFilterBuilder>
             </DxFormLayoutItem>
-
             <DxFormLayoutItem Caption="Style" ColSpanMd="12">
                 <DxComboBox Data="@FormatStyles"
                             @bind-Value="selectedFormatStyleName"
@@ -31,21 +29,19 @@
                             TextFieldName="@nameof(FormatStyleInfo.FormatName)"
                             ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
             </DxFormLayoutItem>
-
             <DxFormLayoutItem ColSpanMd="9">
                 <DxButton Text="@SaveButtonText" Click="OnApplyClick" RenderStyle="ButtonRenderStyle.Primary" Enabled="@(!IsEmptyFilterCriteriaSelected)" />
                 <DxButton Text="Delete" Click="OnDeleteClick" RenderStyle="ButtonRenderStyle.Danger" Visible=@(!isNew) />
             </DxFormLayoutItem>
-
             <DxFormLayoutItem ColSpanMd="3">
                 <div class="cancel-btn-container">
                     <DxButton Text="Cancel" Click="OnCancelClick" RenderStyle="ButtonRenderStyle.Secondary" />
                 </div>
             </DxFormLayoutItem>
-
         </DxFormLayout>
     </BodyContentTemplate>
 </DxPopup>
+
 @code {
     [Parameter]
     public List<SimpleFormat>? Formats { get; set; } = new List<SimpleFormat>();
