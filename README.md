@@ -20,7 +20,19 @@ You can review design token usage for this example in the following file: [condi
     * [Custom style information](./CS/Data/FormatStyleInfo.cs)
 
     In this example, the following predefined conditions are used:
-    * The filter condition. Refer to the following help topic for information on how to build filter criteria: [Criteria Language Syntax](https://docs.devexpress.com/CoreLibraries/4928/devexpress-data-library/criteria-language-syntax).
+    * The filter condition. In this example, [Filter Criteria API](https://docs.devexpress.com/CoreLibraries/17541/devexpress-data-library) is used to evaluate the specified condition.
+        ```cs
+        public static bool EvaluateFilterCriteria(SimpleFormat format, GridCustomizeElementEventArgs args) {
+            if(format.Condition is not FilterConditionInfo filterInfo)
+                return false;
+            object dataItem = args.Grid.GetDataItem(args.VisibleIndex);
+            var evaluator = new ExpressionEvaluator(
+                new EvaluatorContextDescriptorDefault(dataItem.GetType()),
+                filterInfo.FilterCriteria
+            );
+            return (bool)evaluator.Evaluate(dataItem);
+        }
+        ```
     * Conditions based on summary (greater/less than total summary). Such conditions may be of use if you want to evaluate values across the entire data set (for example, averages). You can add your own custom conditions as your needs dictate.
 
     ```cs
@@ -85,31 +97,31 @@ You can review design token usage for this example in the following file: [condi
 ### Create a Format Selector Component
 
 1. Create a UI that allows users to configure conditions and styles as a separate Razor component.
-1. Check if specified user conditions are valid. 
+1. Check if specified conditions are valid. 
 1. Process apply, cancel, and remove operations. After each operation, invoke the [FormatsChanged](./CS/Components/ConditionalFormatSelector.razor#L49) callback.
 1. Add a newly created component to the _Index.razor_ page. In the `FormatsChanged` handler, call the `StateHasChanged` method to re-render the page after new styles are applied.
 
-```html
-<ConditionalFormatSelector @ref="formatSelectorRef"
-                           TModel="GridItem"
-                           Formats="@formats"
-                           FormatsChanged="OnFormatsChanged"
-                           FormatStyles="formatStyles" />
+    ```html
+    <ConditionalFormatSelector @ref="formatSelectorRef"
+                            TModel="GridItem"
+                            Formats="@formats"
+                            FormatsChanged="OnFormatsChanged"
+                            FormatStyles="formatStyles" />
 
-@code {
-    private void OnFormatsChanged() {
-        StateHasChanged();
+    @code {
+        private void OnFormatsChanged() {
+            StateHasChanged();
+        }
     }
-}
-```
+    ```
 
 Review the following file for implementation details: [ConditionalFormatSelector.razor](./CS/Components/ConditionalFormatSelector.razor).
 
 ### Set Up a Grid
 
 1. Add a `DxGrid` to the _Index.razor_ page and populate it with data.
-1. _Optional_. Add a [TotalSummary](https://docs.devexpress.com/Blazor/404471/components/grid/data-shaping/summary) if you want to use conditions that cover the entire data set (for example, average values).
-1. Enable the Grid's context menu in required regions using the [ContextMenus](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.ContextMenus) property.
+1. _Optional_. Add a [TotalSummary](https://docs.devexpress.com/Blazor/404471/components/grid/data-shaping/summary) if you want to use conditions related to the entire data set.
+1. Enable the Grid's context menu in desired regions using the [ContextMenus](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.ContextMenus) property.
 1. Handle the [CustomizeContextMenu](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.CustomizeContextMenu) event to add custom items to the context menu (**Conditional Formatting**, **Apply New Format**, and **Clear Formatting**).
 1. Process context menu item clicks.
 1. Handle the [CustomizeElement](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.CustomizeElement) to apply styles specified by a user.
