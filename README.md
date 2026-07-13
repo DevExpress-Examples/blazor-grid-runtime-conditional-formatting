@@ -10,7 +10,7 @@ This example extends the DevExpress Blazor Grid customization capabilities so th
 
 In the _wwwroot/css_ folder, create a stylesheet that stores CSS rules that users can apply to Grid regions. We recommend the use of public design tokens when constructing styles. See the following help topic for additional information: [CSS Variables in Fluent Themes](https://docs.devexpress.com/Blazor/405705/styling-and-themes/fluent-theme-customization/fluent-css-variables).
 
-To review design token usage in this example, see the following file: [conditional.format.css](./CS/wwwroot/css/conditional.format.css).
+To review design token usage in this example, see the following file: [conditional.format.css](./CS/wwwroot/css/conditional.format.css).
 
 ### Implement a Format Object
 
@@ -19,10 +19,9 @@ To review design token usage in this example, see the following file: [condition
     * [Conditions](./CS/Data/ConditionInfo.cs)
     * [Custom style information](./CS/Data/FormatStyleInfo.cs)
 
-    This example allows users to specify the following condition types:
-    * Build your own condition. This example uses a standalone Filter Control as the condition builder UI and then evaluates the resulting rule with the help of [Filter Criteria API](https://docs.devexpress.com/CoreLibraries/17541/devexpress-data-library).
-
-    * Cell value is greater than or less than the total summary (average). 
+    This example allows users to specify the following condition types:
+    * Build your own condition. This example uses a standalone Filter Control as the condition builder UI and then evaluates the resulting rule with the help of [Filter Criteria API](https://docs.devexpress.com/CoreLibraries/17541/devexpress-data-library).
+    * Cell value is greater than or less than the total summary (average).
 
     ```cs
     public enum ConditionType {
@@ -85,10 +84,9 @@ To review design token usage in this example, see the following file: [condition
 
 ### Create a Format Selector Component
 
-1. Create a Razor component: the UI that allows users to configure conditions and styles.
+1. Create a Razor component: the UI that allows users to configure conditions and styles.
 1. Check if specified conditions are valid. 
-1. Process "Apply", "Cancel", and "Remove" operations. After each operation, invoke the [FormatsChanged](./CS/Components/ConditionalFormatSelector.razor#L49) callback.
-
+1. Process "Apply", "Cancel", and "Remove" operations. After each operation, invoke the [FormatsChanged](./CS/Components/ConditionalFormatSelector.razor#L49) callback.
 1. Add a newly created component to the _Index.razor_ page. In the `FormatsChanged` handler, call the `StateHasChanged` method to re-render the page after new styles are applied.
 
     ```html
@@ -110,11 +108,11 @@ Review the following file for implementation details: [ConditionalFormatSelector
 ### Set Up a Grid
 
 1. Add a `DxGrid` to the _Index.razor_ page and populate it with data.
-1. Add a [TotalSummary](https://docs.devexpress.com/Blazor/404471/components/grid/data-shaping/summary) that will be used as a reference value in summary-based conditions.
-1. Enable the Grid's column header context menu using the [ContextMenus](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.ContextMenus) property.
+1. Add a [TotalSummary](https://docs.devexpress.com/Blazor/404471/components/grid/data-shaping/summary) that will be used as a reference value in summary-based conditions.
+1. Enable the Grid's context menu using the [ContextMenus](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.ContextMenus) property.
 1. Handle the [CustomizeContextMenu](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.CustomizeContextMenu) event to add custom items to the context menu (**Conditional Formatting**, **Apply New Format**, and **Clear Formatting**).
 1. Process context menu item clicks.
-1. Handle the [CustomizeElement](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.CustomizeElement) event to apply user-specified styles.
+1. Handle the [CustomizeElement](https://docs.devexpress.com/Blazor/DevExpress.Blazor.DxGrid.CustomizeElement) event to apply user-specified styles.
 
 ```html
 <DxGrid Data="@data"
