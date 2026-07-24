@@ -27,7 +27,7 @@
     </DxGrid>
 </div>
 
-<ConditionalFormatSelector @ref=formatSelectorRef
+<ConditionalFormatSelector @ref="formatSelectorRef"
                            TModel="GridItem"
                            Formats="@formats"
                            FormatsChanged="OnFormatsChanged"
@@ -35,10 +35,19 @@
                            VisibleFilterFields="@visibleFields"
                            SummaryConditions="@summaryConditions" />
 
-<h4>Applied Formats:</h4>
-@foreach (var format in formats) {
-    <div>Column: @format.ColumnFieldName - Formatting: @format.ToString()</div>
-}
+<b>Applied Rules:</b>
+<table>
+    <tr>
+        <th>Column</th>
+        <th>Format</th>
+    </tr>
+    @foreach (var format in formats) {
+        <tr>
+            <td>@format.ColumnFieldName</td>
+            <td>@format.ToString()</td>
+        </tr>
+    }
+</table>
 
 @code {
     ConditionalFormatSelector<GridItem>? formatSelectorRef;
@@ -61,7 +70,7 @@
             foreach (SimpleFormat format in formats.Where(f => f.ColumnFieldName == column.FieldName)) {
                 formatItem.Items.AddCustomItem(format.ToString(), () => { formatSelectorRef?.EditFormat(format.FormatId); });
             }
-            formatItem.Items.AddCustomItem("Clear Formats", () => { formatSelectorRef?.ClearAllColumnFormats(column.FieldName); });
+            formatItem.Items.AddCustomItem("Clear Formatting", () => { formatSelectorRef?.ClearAllColumnFormats(column.FieldName); });
         }
     }
 
